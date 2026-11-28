@@ -6,6 +6,7 @@ import java.util.Map;
 
 import jakarta.validation.Valid;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -24,14 +25,24 @@ import com.klu.dto.PropertyResponse;
 import com.klu.service.PropertyService;
 
 @RestController
-@CrossOrigin(origins = "*")
 @RequestMapping({"/properties", "/property"})
 public class PropertyController {
 
     private final PropertyService propertyService;
 
+    @Value("${server.port}")
+    private String serverPort;
+
     public PropertyController(PropertyService propertyService) {
         this.propertyService = propertyService;
+    }
+
+    @GetMapping("/instance")
+    public ResponseEntity<Map<String, Object>> getInstanceInfo() {
+        Map<String, Object> info = new HashMap<>();
+        info.put("service", "PROPERTY-SERVICE");
+        info.put("port", serverPort);
+        return ResponseEntity.ok(info);
     }
 
     @PostMapping({"", "/"})
@@ -68,6 +79,7 @@ public class PropertyController {
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
         response.put("message", "Property deleted successfully");
+        response.put("serverPort", serverPort);
         return ResponseEntity.ok(response);
     }
 

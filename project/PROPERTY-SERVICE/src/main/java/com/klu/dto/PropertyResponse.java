@@ -49,6 +49,9 @@ public class PropertyResponse {
     @JsonProperty("updatedAt")
     private LocalDateTime updatedAt;
 
+    @JsonProperty("serverPort")
+    private String serverPort;
+
     public static PropertyResponse fromEntity(Property property) {
         if (property == null) {
             return null;

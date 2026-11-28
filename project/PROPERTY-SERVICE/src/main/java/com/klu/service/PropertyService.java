@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.klu.dto.PropertyRequest;
@@ -26,8 +27,19 @@ public class PropertyService {
 
     private final PropertyRepo propertyRepo;
 
+    @Value("${server.port:6003}")
+    private String serverPort;
+
     public PropertyService(PropertyRepo propertyRepo) {
         this.propertyRepo = propertyRepo;
+    }
+
+    private PropertyResponse toResponse(Property property) {
+        PropertyResponse response = PropertyResponse.fromEntity(property);
+        if (response != null) {
+            response.setServerPort(serverPort);
+        }
+        return response;
     }
 
     public PropertyResponse createProperty(PropertyRequest request) {
@@ -66,7 +78,7 @@ public class PropertyService {
         }
 
         Property saved = propertyRepo.save(property);
-        return PropertyResponse.fromEntity(saved);
+        return toResponse(saved);
     }
 
     public List<PropertyResponse> getAllProperties(String status, String location) {
@@ -82,14 +94,14 @@ public class PropertyService {
         }
 
         return list.stream()
-                .map(PropertyResponse::fromEntity)
+                .map(this::toResponse)
                 .collect(Collectors.toList());
     }
 
     public PropertyResponse getPropertyById(Long id) {
         Property property = propertyRepo.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Property not found with ID: " + id));
-        return PropertyResponse.fromEntity(property);
+        return toResponse(property);
     }
 
     public PropertyResponse updateProperty(Long id, PropertyRequest request) {
@@ -142,7 +154,7 @@ public class PropertyService {
         }
 
         Property updated = propertyRepo.save(property);
-        return PropertyResponse.fromEntity(updated);
+        return toResponse(updated);
     }
 
     public void deleteProperty(Long id) {
@@ -179,6 +191,6 @@ public class PropertyService {
 
         property.setStatus(normalizedStatus);
         Property updated = propertyRepo.save(property);
-        return PropertyResponse.fromEntity(updated);
+        return toResponse(updated);
     }
 }

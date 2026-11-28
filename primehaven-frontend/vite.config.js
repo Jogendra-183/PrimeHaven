@@ -6,6 +6,17 @@ export default defineConfig({
   server: {
     port: 5173,
     host: true,
+    proxy: {
+      '/user': { target: 'http://localhost:6001', changeOrigin: true },
+      '/auth': { target: 'http://localhost:6001', changeOrigin: true },
+      '/admin': { target: 'http://localhost:6001', changeOrigin: true },
+      '/properties': { target: 'http://localhost:6001', changeOrigin: true },
+      '/property': { target: 'http://localhost:6001', changeOrigin: true },
+      '/visits': { target: 'http://localhost:6001', changeOrigin: true },
+      '/visit': { target: 'http://localhost:6001', changeOrigin: true },
+      '/inquiries': { target: 'http://localhost:6001', changeOrigin: true },
+      '/inquiry': { target: 'http://localhost:6001', changeOrigin: true },
+    },
   },
   build: {
     chunkSizeWarningLimit: 800,

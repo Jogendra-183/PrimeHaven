@@ -25,7 +25,6 @@ import com.klu.dto.InquiryUpdateRequest;
 import com.klu.service.InquiryService;
 
 @RestController
-@CrossOrigin(origins = "*")
 @RequestMapping({"/inquiries", "/inquiry"})
 public class InquiryController {
 

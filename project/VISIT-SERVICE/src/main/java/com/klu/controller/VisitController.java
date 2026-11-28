@@ -24,7 +24,6 @@ import com.klu.dto.VisitResponse;
 import com.klu.service.VisitService;
 
 @RestController
-@CrossOrigin(origins = "*")
 @RequestMapping({"/visits", "/visit"})
 public class VisitController {
 

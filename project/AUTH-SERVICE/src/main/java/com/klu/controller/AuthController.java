@@ -13,7 +13,6 @@ import com.klu.entity.User;
 import com.klu.service.UserService;
 
 @RestController
-@CrossOrigin(origins = "*")
 @RequestMapping({"/user", "/auth", ""})
 public class AuthController {
 

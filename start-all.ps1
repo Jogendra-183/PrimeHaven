@@ -63,10 +63,11 @@ Write-Host "[2/7] Starting Auth Service (port 6002)..." -ForegroundColor Yellow
 $authJar = "$baseDir\project\AUTH-SERVICE\target\auth-service-0.0.1-SNAPSHOT.jar"
 Start-Process -FilePath $java -ArgumentList "-Xms128m -Xmx256m -jar `"$authJar`"" -RedirectStandardOutput "$logsDir\auth.log" -RedirectStandardError "$logsDir\auth-err.log" -WindowStyle Hidden
 
-# 3. Property Service (6003)
-Write-Host "[3/7] Starting Property Service (port 6003)..." -ForegroundColor Yellow
+# 3. Property Service (6003 & 6006 for Load Balancing)
+Write-Host "[3/7] Starting Property Service Instances (ports 6003 & 6006)..." -ForegroundColor Yellow
 $propJar = "$baseDir\project\PROPERTY-SERVICE\target\PROPERTY-SERVICE-0.0.1-SNAPSHOT.jar"
 Start-Process -FilePath $java -ArgumentList "-Xms128m -Xmx256m -jar `"$propJar`"" -RedirectStandardOutput "$logsDir\property.log" -RedirectStandardError "$logsDir\property-err.log" -WindowStyle Hidden
+Start-Process -FilePath $java -ArgumentList "-Xms128m -Xmx256m -jar `"$propJar`" --server.port=6006" -RedirectStandardOutput "$logsDir\property-6006.log" -RedirectStandardError "$logsDir\property-6006-err.log" -WindowStyle Hidden
 
 # 4. Visit Service (6004)
 Write-Host "[4/7] Starting Visit Service (port 6004)..." -ForegroundColor Yellow
@@ -83,7 +84,9 @@ Write-Host "Waiting for microservices to bind ports..." -ForegroundColor Yellow
 Wait-For-Port 6002 45 | Out-Null
 Write-Host " -> Auth Service is UP: http://localhost:6002" -ForegroundColor Green
 Wait-For-Port 6003 45 | Out-Null
-Write-Host " -> Property Service is UP: http://localhost:6003" -ForegroundColor Green
+Write-Host " -> Property Service (Instance 1) is UP: http://localhost:6003" -ForegroundColor Green
+Wait-For-Port 6006 45 | Out-Null
+Write-Host " -> Property Service (Instance 2) is UP: http://localhost:6006" -ForegroundColor Green
 Wait-For-Port 6004 45 | Out-Null
 Write-Host " -> Visit Service is UP: http://localhost:6004" -ForegroundColor Green
 Wait-For-Port 6005 45 | Out-Null
@@ -120,7 +123,8 @@ Write-Host "Sign Up / Register:    http://localhost:5173/signup" -ForegroundColo
 Write-Host "API Gateway:           http://localhost:6001" -ForegroundColor White
 Write-Host "Eureka Dashboard:      http://localhost:8761" -ForegroundColor White
 Write-Host "Auth Service:          http://localhost:6002" -ForegroundColor White
-Write-Host "Property Service:      http://localhost:6003" -ForegroundColor White
+Write-Host "Property Service (LB1): http://localhost:6003" -ForegroundColor White
+Write-Host "Property Service (LB2): http://localhost:6006" -ForegroundColor White
 Write-Host "Visit Service:         http://localhost:6004" -ForegroundColor White
 Write-Host "Inquiry Service:       http://localhost:6005" -ForegroundColor White
 Write-Host "=================================================" -ForegroundColor Cyan
